@@ -6,10 +6,10 @@ Inline options are specified directly right after the opening fence, in the same
     ```
 
 It has the format `[language] (key=value)*`.
-The first `language` option is necessary, as Prism doesn't auto detect language.
-If missing, a default value from site configuration file is used,
-see [Other Config Options](#other-config-options) for detail.
-You can find a list of [supported languages](http://prismjs.com/index.html#languages-list) on Prism official site.
+The first `language` option is necessary, as Prism doesn't auto-detect language.
+If missing, a default value from the site configuration file is used,
+see [other config options](#other-config-options) for details.
+You can find a list of [supported languages](http://prismjs.com/index.html#languages-list) on Prism's official site.
 
 Inline options take precedence over options set in preset. So you can load a preset and override some specific ones.
 
@@ -19,11 +19,13 @@ While it is hardly needed, if in rare cases when you do want it, you can still s
 ### Available inline options
 | Option | Default value | Meaning |
 |:---:|:---:|:---|
-| `preset` | None | Load a preset. |
+| `preset` | None | Load a preset. Presets are always loaded first before other options are applied, regardless of their order. |
 | `lineno` | `true` | Whether enable line number. |
 | `classes` | Empty | Additional classes applied to the `pre` tag, splited by `,`. |
 | `styles` | Empty | Additional styles applied to the `pre` tag, splited by `;`. |
 | other | None | Directly passed as a data attribute of the `pre` tag. For example, `line=1-4,7` will be `<pre data-line="1-4,7">`. This way, you can pass arbitrary options to Prism. |
+
+Note: all options can be specified multiple time, but only the last one has an effect, except `classes` and `styles`, whose value are aggregated.
 
 ## Presets
 Preset allows you to group related options and apply them easily to multiple code blocks.
@@ -64,35 +66,28 @@ Cool!
 ```
 
 ## Customizing Prism
-`hexo-prism-plus` automatically injects Prism js and css to rendered html files. So no theme
-support is needed.
+`hexo-prism-plus` renders code blocks during post generation, and will automatically inject Prism js and css with selected plugins to rendered HTML files.
+So no hexo theme support is needed. Actually, you should disable your hexo theme's Prism-related options to avoid conflicts.
 
-Since there are too many languages and plugins to include them all, 
-by default only a base version of Prism from CDN is injected, which includes a small set of languages. Other languages can be imported by including additional components.
+### Languages
+Thanks to server-side rendering, there is no need to include languages in the rendered HTML.
 
-The base version includes support for javascript, css, 'markup' (HTML, XML and other XML-based languages) and 'c-like'. Languages that you haven't imported support for will be left unstyled.
+### Plugins
+Even though code blocks are already rendered, some plugins still require to be loaded in the page to function. You just need to set what plugins you'd like to use. `hexo-prism-plus` takes care of the rest, and uses special hydration hacks to make them work. 
 
-This injection can be customized by config options. For example, following is the default set of files injected by `hexo-prism-plus`:
+### Options
+The following options in `_config.yaml` are available:
 ```yaml
 prism_plus:
-    vendors:
-        base_url: https://cdnjs.cloudflare.com/ajax/libs/prism/1.8.4/
-        prism:
-            - prism.min.js
-            - plugins/line-numbers/prism-line-numbers.min.js
-        prism_css:
-            - themes/prism.min.css
-            - plugins/line-numbers/prism-line-numbers.min.css
+    # the CDN for client-side Prismjs files. Note that do NOT include the version part, that will be automatically set to the matching one used in SSR
+    vendor_base_url: https://cdnjs.cloudflare.com/ajax/libs/prism
+    # Prism theme name
+    theme: prism-coy
+    # list of Prism plugins to enable
+    plugins:
+        - line-numbers
+        - normalize-whitespace
 ```
-
-Files in `vendors.prism` and `vendors.prism_css` are injected to rendered html page.
-Note the value of `vendors.prism` and `vendors.prism_css` can be either a string or an array. If it is an array, files will be injected in order.
-
-To save a few types, `vendors.base_url` can be used to set a common prefix for paths. It is unconditionally prepend to all elements under `vendors.prism` and `vendors.prism_css`.
-
-It is also possible to use the configuration tool from
-[Prism download page](http://prismjs.com/download.html) to create your customized build.
-Then simply use relative urls for `vendors.prism` and `vendors.prism_css`.
 
 ## Other config options
 The following is the default config with all available options. Config options not mentioned
@@ -100,24 +95,25 @@ above is explained in comments.
 
 ```yaml
 prism_plus:
-    # Set to false to disable the plugin
+    # Set to false to disable the plugin (both the backtick codeblock and tag plugin)
     enable: true
-    # Custom Prism path
-    vendors:
-        base_url: https://cdnjs.cloudflare.com/ajax/libs/prism/1.8.4/
-        prism:
-            - prism.min.js
-            - plugins/line-numbers/prism-line-numbers.min.js
-        prism_css:
-            - themes/prism.min.css
-            - plugins/line-numbers/prism-line-numbers.min.css
+    # the CDN for client-side Prismjs files. Note that this does NOT include the version part,
+    # which will be automatically set to the matching one used in SSR
+    vendor_base_url: https://cdnjs.cloudflare.com/ajax/libs/prism
+    # Prism theme name
+    theme: prism-coy
+    # list of Prism plugins to enable
+    plugins:
+        - line-numbers
+        - normalize-whitespace
     # Default language if not specified inline in code blocks
     default_lang: clike
-    # Default preset if no preset is specified inline
-    default_preset:
-        lineno: true
-        classes:
-        styles:
+    
     # All available presets
     presets:
+        # Default preset if no preset is specified inline
+        default:
+            lineno: true
+            classes:
+            styles:
 ```
